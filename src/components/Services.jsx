@@ -3,11 +3,22 @@ import { IMG, SERVICES } from "../data";
 export default function Services({ city, onQuote }) {
   return (
     <section className="section section--soft" id="our-services">
-      <div className="container">
-        <div className="section__head">
+      <div className="container services-split">
+        {/* left side: scroll karte waqt yahin ruka rehta hai (sticky) */}
+        <aside className="services-split__intro">
+          <span className="services-split__badge">✦ Trusted across Pakistan</span>
           <span className="eyebrow eyebrow--dark">Our Services</span>
           <h2>Everything for your event, under one roof</h2>
-        </div>
+          <p>
+            Planning an event means juggling caterers, decorators, photographers and more.
+            Signature brings every service together in one place — so you can relax and
+            enjoy your big day.
+          </p>
+          <div className="services-split__actions">
+            <button type="button" className="btn btn--primary" onClick={() => onQuote("your event")}>Get a Quote</button>
+            <a className="btn btn--ghost" href="#packages">View Packages</a>
+          </div>
+        </aside>
         <div className="services">
           {SERVICES.map((s) => (
             // card par click → us service ka page (gallery ke saath)

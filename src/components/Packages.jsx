@@ -31,23 +31,30 @@ function chipLabels(filters) {
   return chips;
 }
 
-function PackageCard({ p, onQuote }) {
+// ek patli tasveer ki patti; khuli ho to poori tafseel dikhati hai
+function PackagePanel({ p, open, onOpen, onQuote }) {
   return (
-    <article className="planner">
-      <div className="planner__img">
-        <img src={IMG(p.img, 700)} alt={p.name} loading="lazy" />
-        {p.popular && <span className="badge">★ Most Popular</span>}
-      </div>
-      <div className="planner__body">
-        <span className="planner__type">{typeLabel(p.type)}</span>
-        <h3 className="planner__name">{p.name}</h3>
-        <div className="planner__meta"><span>👥 {p.guests}</span></div>
-        <div className="planner__tags">
+    <article
+      className={`pkg ${open ? "is-open" : ""}`}
+      onMouseEnter={onOpen}
+      onClick={onOpen}
+      onFocus={onOpen}
+      tabIndex={0}
+      aria-expanded={open}
+    >
+      <img src={IMG(p.img, 1000)} alt={p.name} loading="lazy" />
+      <span className="pkg__label">{typeLabel(p.type)}</span>
+      <div className="pkg__info">
+        <span className="pkg__pill">{p.popular ? "★ Most Popular · " : ""}{typeLabel(p.type)}</span>
+        <h3>{p.name}</h3>
+        <p className="pkg__meta">👥 {p.guests}</p>
+        <div className="pkg__tags">
           {p.tags.map((t) => <span key={t}>{t}</span>)}
         </div>
-        <div className="planner__foot">
-          <div className="price"><small>Starting from</small><strong>{formatPKR(p.price)}</strong></div>
-          <button className="btn btn--primary btn--sm" onClick={() => onQuote(p.name)}>Get Quote</button>
+        <div className="pkg__foot">
+          <div className="pkg__price"><small>Starting from</small><strong>{formatPKR(p.price)}</strong></div>
+          <button type="button" className="pkg__btn" tabIndex={open ? 0 : -1}
+            onClick={(e) => { e.stopPropagation(); onQuote(p.name); }}>Get Quote →</button>
         </div>
       </div>
     </article>
@@ -58,6 +65,9 @@ export default function Packages({ filters, onClear, onQuote }) {
   const [sort, setSort] = useState("popular");
   const list = filterPackages(filters, sort);
   const chips = chipLabels(filters);
+  // kaunsa package khula hai; filter se gayab ho jaye to pehla khul jaata hai
+  const [picked, setOpenName] = useState(null);
+  const openName = list.some((p) => p.name === picked) ? picked : list[0]?.name;
 
   return (
     <section className="section section--soft" id="packages">
@@ -90,8 +100,12 @@ export default function Packages({ filters, onClear, onQuote }) {
           {chips.length > 0 && <button className="chip chip--clear" onClick={() => onClear("all")}>Clear all</button>}
         </div>
 
-        <div className="planners">
-          {list.map((p) => <PackageCard key={p.name} p={p} onQuote={onQuote} />)}
+        {list.length > 0 && <p className="pkgs__hint">Hover or tap a picture to see more.</p>}
+        <div className="pkgs">
+          {list.map((p) => (
+            <PackagePanel key={p.name} p={p} open={p.name === openName}
+              onOpen={() => setOpenName(p.name)} onQuote={onQuote} />
+          ))}
         </div>
         {list.length === 0 && (
           <p className="empty">
